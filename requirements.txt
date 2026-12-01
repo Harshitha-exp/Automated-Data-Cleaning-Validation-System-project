@@ -2,5 +2,10 @@
 # Each module keeps its own requirements.txt; add a line here when a module gets one.
 -r modules/module1_profiling/requirements.txt
 # -r modules/module2_cleaning/requirements.txt
+# Module 2 files currently sit at the repo root (Person 2 and Person 3), so their libraries are listed here:
+pandas>=2.0
+numpy>=1.24
+pyyaml>=6.0
+scikit-learn>=1.3
 # -r modules/module3_validation/requirements.txt
 # -r modules/module4_automation/requirements.txt
