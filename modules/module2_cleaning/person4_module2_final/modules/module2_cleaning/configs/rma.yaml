@@ -1,0 +1,10 @@
+# Settings for the RMA Cause-of-Loss dataset. Pass with:  python src/clean.py data.csv --config configs/rma.yaml
+#
+# In this dataset a missing County name always comes with County code 999 ("county not
+# specified"). Filling it with the most frequent county of the whole file would put, for
+# example, "Fresno" on an Alabama row. This fills it from rows with the same State and County
+# code where one exists, and otherwise with an honest label.
+imputation:
+  group_by: {"County name": ["State", "County"]}
+  group_fallback: constant
+  categorical_constant: "Unknown county"

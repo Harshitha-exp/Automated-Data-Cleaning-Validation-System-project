@@ -1,0 +1,75 @@
+version: 1
+
+# Values treated as missing before anything else happens.
+# Keep this the same as null_markers in the rule engine's rules.yaml.
+null_markers: ["", "NA", "N/A", "null"]
+
+schema_inference:               # Module 2, Person 1: working out column types, meaning and ranges
+  type_parse_share: 0.95        # a text column becomes numeric/date when at least this share of values parse
+  categorical_max_unique: 50    # up to this many distinct values: a category column
+  categorical_max_ratio: 0.2    # or distinct values / rows at most this: a category column
+  non_negative_words: [acreage, acres, amount, payment, indemnity, liability, subsidy, premium, price, cost, count, quantity, qty, total, area, population, age, weight, salary]
+                                # numeric columns whose name has one of these words get min 0 (when no negatives are present)
+
+normalisation:                  # Module 2, Person 1: tidying values (every change is logged)
+  strip_text: true              # remove spaces at both ends of text
+  collapse_spaces: true         # several spaces in a row become one
+  category_case: most_common    # none | lower | upper | title | most_common (spellings that differ only by case or spacing become the most frequent spelling)
+  dayfirst: false               # read 03/04/2024 as 4 March (true) or 3 April (false)
+
+duplicates:                     # Module 2, Person 4
+  subset: null                  # columns that define a duplicate, or null for whole rows
+  keep: first                   # first | last: which copy stays
+  fuzzy: true                   # also look for near-duplicate rows (text that differs by a typo)
+  fuzzy_action: flag            # flag (list them in the log, keep them) | drop (remove them)
+  fuzzy_columns: null           # text columns to compare, or null to pick them automatically
+  fuzzy_threshold: 0.9          # text this similar (0.5 to 1) counts as the same
+  fuzzy_max_rows: 50000         # larger datasets skip the fuzzy check (it compares pairs of rows)
+  fuzzy_max_block: 200          # rows that agree on everything else are compared in groups up to this size
+
+pipeline:                       # Module 2, Person 4: which steps clean() runs
+  normalise: true
+  deduplicate: true
+  imputation: auto              # auto | statistical | knn | regression | iterative | none
+  transform: false              # scaling and encoding (Person 2); the cleaned file keeps original values by default
+  score_quality: true           # quality score before and after
+
+imputation:
+  max_missing_share: 0.6        # skip columns with more than this share missing (leave for ML or drop)
+  numeric_strategy: median      # mean | median  (median copes better with skewed money columns)
+  categorical_strategy: mode    # mode | constant
+  categorical_constant: "Unknown"   # used when strategy is constant, or when a column has no mode
+  group_fallback: mode          # group-based fill: when a group has no known value, use mode | constant
+  boolean_strategy: mode
+  impute_text: false            # free-text columns are not imputed
+  skip_semantics: [id, person_name, email, phone, national_id, credit_card, address, ip_address, date_of_birth, zip]
+  skip_columns: []              # column names to never impute
+  group_by: {}                  # fill from similar rows, e.g. {"County name": ["State", "County"]}
+
+quality:
+  weights:                      # how much each dimension counts in the overall score
+    completeness: 0.35
+    uniqueness: 0.20
+    validity: 0.30
+    consistency: 0.15
+  sample_size: 50000            # validity and consistency look at a random sample this big
+  duplicate_subset: null        # list of columns that define a duplicate, or null for whole rows
+  categorical_max_ratio: 0.5    # casing check only on columns with many repeated values
+
+ml_imputation:                  # Module 2, Person 3: KNN, regression and iterative imputers
+  method: auto                  # auto (pick the best per column) | knn | regression | iterative
+  methods: [knn, regression, iterative]   # imputers that evaluate_imputers compares to the baseline
+  n_neighbors: 5                # KNN: how many similar rows to copy from
+  max_iter: 10                  # iterative imputer: rounds of refitting
+  max_train_rows: 20000         # learn from a random sample this big (keeps big files fast)
+  max_feature_levels: 20        # a category column with up to this many values is used as a predictor
+  max_target_levels: 50         # a category column with more values than this is left to the statistical fill
+  max_missing_share: 0.9        # ML may fill columns up to this share missing (the statistical fill stops at 60%)
+  log_skew_threshold: 2.0       # non-negative number columns skewed more than this are modelled on a log scale
+  eval_mask_share: 0.1          # share of known values hidden to test each imputer
+  eval_max_rows: 20000          # the test uses a random sample this big
+  eval_min_known: 50            # skip the test for a column with fewer known values than this
+  selection_metric: mae         # mae | rmse: error that picks the winner for number columns
+  tie_tolerance: 0.01           # within this share of the baseline error counts as a tie (the simpler method wins)
+  auto_fallback_to_statistical: true   # method auto: columns ML cannot or should not fill get the statistical fill
+  seed: 0

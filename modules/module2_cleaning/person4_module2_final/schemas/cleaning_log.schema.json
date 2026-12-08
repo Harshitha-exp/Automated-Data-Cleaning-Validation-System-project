@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cleaning_log.schema.json",
+  "title": "Module 2 cleaning log",
+  "description": "What Module 2 (clean) writes to cleaning_log.json next to cleaned_data.csv. Counts, column names and row labels only: no cell values of personal columns. Module 3 and Module 4 read this file, so changes need the other module owners tagged on the pull request.",
+  "type": "object",
+  "required": ["log_version", "created_at", "dataset", "summary", "steps", "entries", "warnings"],
+  "properties": {
+    "log_version": {"const": "1.0"},
+    "created_at": {"type": "string", "description": "UTC time the run started (ISO 8601)"},
+    "seconds": {"type": "number", "description": "how long the whole run took"},
+    "dataset": {
+      "type": "object",
+      "required": ["rows_in", "columns_in", "rows_out", "columns_out"],
+      "properties": {
+        "rows_in": {"type": "integer", "minimum": 0},
+        "columns_in": {"type": "integer", "minimum": 0},
+        "rows_out": {"type": "integer", "minimum": 0},
+        "columns_out": {"type": "integer", "minimum": 0}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["rows_removed", "duplicates_removed", "values_imputed", "missing_cells_before", "missing_cells_after"],
+      "properties": {
+        "rows_removed": {"type": "integer"},
+        "duplicates_removed": {"type": "integer", "minimum": 0},
+        "fuzzy_duplicate_rows_flagged": {"type": "integer", "minimum": 0},
+        "markers_turned_into_gaps": {"type": "integer", "minimum": 0},
+        "values_converted_to_missing": {"type": "integer", "minimum": 0, "description": "values that could not be read as their column's type"},
+        "values_imputed": {"type": "integer", "minimum": 0},
+        "missing_cells_before": {"type": "integer", "minimum": 0},
+        "missing_cells_after": {"type": "integer", "minimum": 0}
+      }
+    },
+    "settings": {"type": "object", "description": "the pipeline settings and null markers used"},
+    "schema": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"type": ["string", "null"]},
+        "columns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": {"enum": ["integer", "float", "boolean", "datetime", "categorical", "text"]},
+              "semantic": {"type": ["string", "null"]},
+              "min": {"type": ["number", "null"]},
+              "max": {"type": ["number", "null"]},
+              "nullable": {"type": ["boolean", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "one record per pipeline step, in the order they ran",
+      "items": {
+        "type": "object",
+        "required": ["name", "status", "seconds", "n_entries"],
+        "properties": {
+          "name": {"enum": ["null_markers", "schema", "normalise", "deduplicate", "impute", "transform", "quality"]},
+          "status": {"enum": ["ok", "skipped", "error"]},
+          "seconds": {"type": "number", "minimum": 0},
+          "n_entries": {"type": "integer", "minimum": 0},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "description": "every change or decision, one dict each. step names the part that made it (null_markers, schema, normalise, deduplicate, impute_ml, impute_statistical, transform); more keys depend on the action",
+      "items": {
+        "type": "object",
+        "required": ["step", "column", "action"],
+        "properties": {
+          "step": {"type": "string"},
+          "column": {"type": ["string", "null"], "description": "null for an entry about the whole dataset"},
+          "action": {"type": "string"}
+        }
+      }
+    },
+    "imputer_comparison": {
+      "description": "Person 3: hide known values, fill them with each method, measure the error. null when imputation was not 'auto' or nothing was missing.",
+      "type": ["object", "null"],
+      "properties": {
+        "columns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {"enum": ["evaluated", "skipped"]},
+              "reason": {"type": "string"},
+              "kind": {"enum": ["numeric", "categorical"]},
+              "metric": {"enum": ["mae", "rmse", "accuracy"]},
+              "n_hidden": {"type": "integer"},
+              "winner": {"enum": ["statistical", "knn", "regression", "iterative"]},
+              "beats_baseline": {"type": "boolean"},
+              "improvement_vs_baseline": {"type": ["number", "null"]},
+              "scores": {"type": "object"}
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "evaluated": {"type": "integer"},
+            "wins": {"type": "object", "additionalProperties": {"type": "integer"}},
+            "ml_beats_baseline": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "quality": {
+      "description": "Person 2: data-quality score (0 to 100) before and after cleaning. null when score_quality is off.",
+      "type": ["object", "null"],
+      "properties": {
+        "before": {"$ref": "#/$defs/score"},
+        "after": {"$ref": "#/$defs/score"},
+        "delta": {"type": "object"}
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "score": {
+      "type": "object",
+      "properties": {
+        "overall": {"type": ["number", "null"]},
+        "dimensions": {"type": "object"},
+        "n_rows": {"type": "integer"},
+        "n_missing_cells": {"type": "integer"},
+        "n_duplicate_rows": {"type": "integer"},
+        "notes": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
