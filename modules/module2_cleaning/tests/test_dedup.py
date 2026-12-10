@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-import dedup as dd
+import modules.module2_cleaning.src.dedup as dd
 
 
 def entries(log, action=None):

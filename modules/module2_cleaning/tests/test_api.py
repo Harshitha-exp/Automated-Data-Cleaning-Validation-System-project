@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
-import api
+import modules.module2_cleaning.src.api as api
 
 REPO = Path(__file__).resolve().parents[3]
 LOG_SCHEMA = json.loads((REPO / "schemas" / "cleaning_log.schema.json").read_text())

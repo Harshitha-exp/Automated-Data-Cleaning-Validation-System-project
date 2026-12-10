@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-import schema_infer as si
+import modules.module2_cleaning.src.schema_infer as si
 
 
 def types(df, **kw):

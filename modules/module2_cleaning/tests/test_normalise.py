@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import pytest
-import normalise as nm
+import modules.module2_cleaning.src.normalise as nm
 import schema_infer as si
 
 

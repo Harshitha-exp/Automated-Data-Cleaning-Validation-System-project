@@ -6,7 +6,7 @@ import jsonschema
 import numpy as np
 import pandas as pd
 import pytest
-import clean as cl
+import modules.module2_cleaning.src.clean as cl
 
 REPO = Path(__file__).resolve().parents[3]
 LOG_SCHEMA = json.loads((REPO / "schemas" / "cleaning_log.schema.json").read_text())
