@@ -32,6 +32,7 @@ cd modules/module1_profiling
 pytest tests/ -v
 python src/orchestrator.py ../../sample_data/sample_rma_cause_of_loss.csv --out report.json
 ```
+
 See `modules/module1_profiling/README.md` for details and `CONTRIBUTING.md`
 for how we branch, review and merge.
 
