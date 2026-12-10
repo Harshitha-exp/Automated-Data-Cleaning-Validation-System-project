@@ -32,6 +32,8 @@ cd modules/module1_profiling
 pytest tests/ -v
 python src/orchestrator.py ../../sample_data/sample_rma_cause_of_loss.csv --out report.json
 ```
+See `modules/module1_profiling/README.md` for details and `CONTRIBUTING.md`
+for how we branch, review and merge.
 
 ## Quick start (Module 2)
 
@@ -44,5 +46,3 @@ python src/clean.py ../../sample_data/sample_rma_cause_of_loss.csv --out results
 
 See `modules/module2_cleaning/README.md` for the pipeline, settings and the log format.
 
-See `modules/module1_profiling/README.md` for details and `CONTRIBUTING.md`
-for how we branch, review and merge.
