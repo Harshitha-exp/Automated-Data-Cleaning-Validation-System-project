@@ -25,7 +25,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 
-from clean import clean, read_dataframe, to_jsonable
+from modules.module2_cleaning.src.clean import clean, read_dataframe, to_jsonable
 
 app = FastAPI(
     title="Module 2 - Data Cleaning API",

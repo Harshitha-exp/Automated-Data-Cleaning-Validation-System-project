@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 from ds_config import get_config
-from parsing import boolean_share, looks_like_date, to_datetime, to_number
+from modules.module2_cleaning.src.parsing import boolean_share, looks_like_date, to_datetime, to_number
 
 SCHEMA_VERSION = "infer-1"
 SAMPLE_SIZE = 50_000

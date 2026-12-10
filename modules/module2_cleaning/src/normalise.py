@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 
 from ds_config import get_config
-from parsing import to_boolean, to_datetime, to_number
-from schema_infer import infer_schema
+from modules.module2_cleaning.src.parsing import to_boolean, to_datetime, to_number
+from modules.module2_cleaning.src.schema_infer import infer_schema
 
 STEP = "normalise"
 NUMERIC_TYPES = {"integer", "float"}

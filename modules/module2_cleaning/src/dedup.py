@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from ds_config import get_config
-from schema_infer import infer_schema
+from modules.module2_cleaning.src.schema_infer import infer_schema
 
 STEP = "deduplicate"
 MAX_COMPARISONS = 500_000      # stop comparing pairs of rows after this many (keeps run time bounded)

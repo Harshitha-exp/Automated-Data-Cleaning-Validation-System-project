@@ -44,12 +44,12 @@ import numpy as np
 import pandas as pd
 
 from ds_config import get_config
-from dedup import remove_duplicates
+from modules.module2_cleaning.src.dedup import remove_duplicates
 from impute_ml import comparison_section, evaluate_imputers, impute_ml
 from impute_stats import apply_null_markers, impute_statistical
-from normalise import normalise
+from modules.module2_cleaning.src.normalise import normalise
 from quality_score import score_before_after
-from schema_infer import infer_schema
+from modules.module2_cleaning.src.schema_infer import infer_schema
 
 LOG_VERSION = "1.0"
 STEP = "pipeline"
