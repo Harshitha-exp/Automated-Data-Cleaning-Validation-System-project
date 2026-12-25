@@ -12,7 +12,7 @@ SUPPORTED_VERSION = 1
 
 ALLOWED_KEYS = {
     "top": {"version", "null_markers", "schema_inference", "normalisation", "duplicates",
-            "imputation", "quality", "ml_imputation", "pipeline"},
+            "imputation", "quality", "ml_imputation", "pipeline", "transform"},
     "schema_inference": {"type_parse_share", "categorical_max_unique", "categorical_max_ratio",
                          "non_negative_words"},
     "normalisation": {"strip_text", "collapse_spaces", "category_case", "dayfirst"},

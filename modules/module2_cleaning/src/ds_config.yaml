@@ -56,6 +56,14 @@ quality:
   duplicate_subset: null        # list of columns that define a duplicate, or null for whole rows
   categorical_max_ratio: 0.5    # casing check only on columns with many repeated values
 
+transform:
+  mode: add_columns        # add_columns keeps the original columns | replace overwrites them
+  scaling: standard        # standard | minmax | robust | none
+  scaling_per_column: {}   # for example {"Payment indemnity (US$)": "robust"}
+  encoding: auto           # auto | onehot | ordinal | frequency | none
+  max_onehot_categories: 10
+  datetime_parts: [year, month, day, dayofweek]
+
 ml_imputation:                  # Module 2, Person 3: KNN, regression and iterative imputers
   method: auto                  # auto (pick the best per column) | knn | regression | iterative
   methods: [knn, regression, iterative]   # imputers that evaluate_imputers compares to the baseline
@@ -73,3 +81,4 @@ ml_imputation:                  # Module 2, Person 3: KNN, regression and iterat
   tie_tolerance: 0.01           # within this share of the baseline error counts as a tie (the simpler method wins)
   auto_fallback_to_statistical: true   # method auto: columns ML cannot or should not fill get the statistical fill
   seed: 0
+
